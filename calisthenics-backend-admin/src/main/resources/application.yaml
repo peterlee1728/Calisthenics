@@ -3,6 +3,17 @@ spring:
     name: calisthenics-backend-admin
   config:
     import: classpath:application-common.yaml
+  mail:
+    host: sandbox.smtp.mailtrap.io
+    port: 2525
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
 
 server:
   port: 8080

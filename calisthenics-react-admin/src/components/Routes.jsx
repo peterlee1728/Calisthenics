@@ -2,6 +2,7 @@ import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Layout from "../layouts/Layout.jsx";
 import LoginPage from "../pages/LoginPage.jsx";
+import ForgotPasswordPage from "../pages/ForgotPasswordPage.jsx";
 import AuthWrapper from "./AuthWrapper.jsx";
 import LogoutPage from "../pages/LogoutPage.jsx";
 import Home from "../pages/Home.jsx";
@@ -45,6 +46,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/logout" element={<LogoutPage />} />
       <Route
         path="/home"

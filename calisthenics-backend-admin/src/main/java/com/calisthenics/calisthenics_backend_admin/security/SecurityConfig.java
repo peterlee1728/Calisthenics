@@ -41,7 +41,12 @@ public class SecurityConfig {
                 // Route authorization
                 .authorizeHttpRequests(auth -> auth
                         // Login endpoint is public
-                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/auth/login").permitAll()
+                        // Forgot / reset password flow is used before logging in
+                        .requestMatchers(
+                                "/api/auth/forgot-password",
+                                "/api/auth/verify-reset-code",
+                                "/api/auth/reset-password").permitAll()
                         // Actuator health check — optional, safe to expose
                         .requestMatchers("/actuator/health").permitAll()
                         // Everything else requires authentication
