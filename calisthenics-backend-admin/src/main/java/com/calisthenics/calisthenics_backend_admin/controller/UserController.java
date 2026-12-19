@@ -2,6 +2,7 @@ package com.calisthenics.calisthenics_backend_admin.controller;
 
 import com.calisthenics.calisthenics_backend_admin.service.UserService;
 import com.calisthenics.calisthenics_backend_common.dto.CreateUserDto;
+import com.calisthenics.calisthenics_backend_common.dto.UpdateUserDto;
 import com.calisthenics.calisthenics_backend_common.dto.UserDto;
 import com.calisthenics.calisthenics_backend_common.entity.User;
 import jakarta.validation.Valid;
@@ -56,6 +57,18 @@ public class UserController {
     @GetMapping("/{id}")
     public UserDto getUser(@PathVariable Integer id) {
         return userService.getUser(id);
+    }
+
+    /**
+     * PUT /api/users/{id}
+     * Body: as for POST, without "password".
+     */
+    @PutMapping("/{id}")
+    public UserDto updateUser(
+            @PathVariable Integer id,
+            @Valid @RequestBody UpdateUserDto request,
+            Authentication authentication) {
+        return userService.updateUser(id, request, authentication.getName());
     }
 
     // ------------------------------------------------------------------

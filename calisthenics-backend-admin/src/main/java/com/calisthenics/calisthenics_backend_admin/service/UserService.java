@@ -1,6 +1,7 @@
 package com.calisthenics.calisthenics_backend_admin.service;
 
 import com.calisthenics.calisthenics_backend_common.dto.CreateUserDto;
+import com.calisthenics.calisthenics_backend_common.dto.UpdateUserDto;
 import com.calisthenics.calisthenics_backend_common.dto.UserDto;
 import com.calisthenics.calisthenics_backend_common.entity.User;
 import com.calisthenics.calisthenics_backend_common.repository.UserRepository;
@@ -72,6 +73,42 @@ public class UserService {
     @Transactional(readOnly = true)
     public UserDto getUser(Integer id) {
         return toDto(findUser(id));
+    }
+
+    /**
+     * Replaces the editable fields of a user. Status, password and join date are not changed here.
+     * Throws 404 if the user does not exist, 409 if the email belongs to someone else.
+     */
+    @Transactional
+    public UserDto updateUser(Integer id, UpdateUserDto request, String adminEmail) {
+        User user = findUser(id);
+
+        String email = request.getEmail().trim();
+        userRepository.findByUserEmail(email)
+                .filter(other -> !other.getUserId().equals(id))
+                .ifPresent(other -> {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, DUPLICATE_EMAIL_MESSAGE);
+                });
+        // Look up the admin before changing the user, in case the admin is editing their own email
+        Integer modifiedBy = adminId(adminEmail);
+
+        user.setUserFn(request.getFirstName().trim());
+        user.setUserLn(request.getLastName().trim());
+        user.setUserGender(request.getGender());
+        user.setUserAge(request.getAge());
+        user.setUserEmail(email);
+        user.setUserMobile(request.getMobile().trim());
+        user.setUserEcName(blankToNull(request.getEmergencyName()));
+        user.setUserEcPhno(blankToNull(request.getEmergencyPhone()));
+        user.setUserWeight(request.getWeight());
+        user.setUserHeight(toMetres(request.getHeight()));
+        if (request.getRole() != null) {
+            user.setUserRole(toRole(request.getRole()));
+        }
+        user.setModifiedBy(modifiedBy);
+
+        // Flush so @PreUpdate has set MODIFIED_AT before the response is built
+        return toDto(userRepository.saveAndFlush(user));
     }
 
     // ------------------------------------------------------------------
