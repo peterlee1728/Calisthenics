@@ -3,6 +3,7 @@ package com.calisthenics.calisthenics_backend_admin.controller;
 import com.calisthenics.calisthenics_backend_admin.service.UserService;
 import com.calisthenics.calisthenics_backend_common.dto.CreateUserDto;
 import com.calisthenics.calisthenics_backend_common.dto.UserDto;
+import com.calisthenics.calisthenics_backend_common.entity.User;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -11,8 +12,10 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -40,6 +43,21 @@ public class UserController {
                 .body(userService.createUser(request, authentication.getName()));
     }
 
+    /**
+     * GET /api/users?status=Active|Inactive|Suspended
+     * Returns every user when status is omitted.
+     */
+    @GetMapping
+    public List<UserDto> getUsers(@RequestParam(required = false) User.Status status) {
+        return userService.getUsers(status);
+    }
+
+    /** GET /api/users/{id} */
+    @GetMapping("/{id}")
+    public UserDto getUser(@PathVariable Integer id) {
+        return userService.getUser(id);
+    }
+
     // ------------------------------------------------------------------
     // Error handling
     // ------------------------------------------------------------------
@@ -57,6 +75,11 @@ public class UserController {
                 .sorted()
                 .collect(Collectors.joining(", "));
         return ResponseEntity.badRequest().body(Map.of("error", message));
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, String>> handleTypeMismatch(MethodArgumentTypeMismatchException exception) {
+        return ResponseEntity.badRequest().body(Map.of("error", "Invalid value for " + exception.getName()));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

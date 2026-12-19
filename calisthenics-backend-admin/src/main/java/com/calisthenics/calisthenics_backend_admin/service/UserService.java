@@ -5,6 +5,7 @@ import com.calisthenics.calisthenics_backend_common.dto.UserDto;
 import com.calisthenics.calisthenics_backend_common.entity.User;
 import com.calisthenics.calisthenics_backend_common.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -14,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -55,9 +57,31 @@ public class UserService {
         return toDto(userRepository.save(user));
     }
 
+    /**
+     * All users, or only those with the given status.
+     */
+    @Transactional(readOnly = true)
+    public List<UserDto> getUsers(User.Status status) {
+        Sort sort = Sort.by("userId");
+        List<User> users = status == null
+                ? userRepository.findAll(sort)
+                : userRepository.findByStatus(status, sort);
+        return users.stream().map(UserService::toDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public UserDto getUser(Integer id) {
+        return toDto(findUser(id));
+    }
+
     // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
+
+    private User findUser(Integer id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+    }
 
     /** USER_ID of the logged-in admin, for CREATED_BY / MODIFIED_BY. */
     private Integer adminId(String adminEmail) {
