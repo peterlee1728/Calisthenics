@@ -44,7 +44,6 @@ export default function ProfilePage() {
     setIsLoading(true);
     try {
       await api.post("/auth/change-password", {
-        email,
         currentPassword,
         newPassword,
       });
