@@ -56,14 +56,12 @@ public class User {
     @Column(name = "USER_MOBILE", nullable = false, length = 20)
     private String userMobile;
 
-    @NotBlank(message = "Emergency contact name is required")
     @Size(max = 100, message = "Emergency contact name must not exceed 100 characters")
-    @Column(name = "USER_EC_NAME", nullable = false, length = 100)
+    @Column(name = "USER_EC_NAME", length = 100)
     private String userEcName;
 
-    @NotBlank(message = "Emergency contact phone is required")
     @Size(max = 20, message = "Emergency contact phone must not exceed 20 characters")
-    @Column(name = "USER_EC_PHNO", nullable = false, length = 20)
+    @Column(name = "USER_EC_PHNO", length = 20)
     private String userEcPhno;
 
     @DecimalMin(value = "0.0", message = "Weight must be positive")
