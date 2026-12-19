@@ -111,6 +111,19 @@ public class UserService {
         return toDto(userRepository.saveAndFlush(user));
     }
 
+    /**
+     * Soft delete: marks the user Inactive. The row is never removed.
+     */
+    @Transactional
+    public UserDto hideUser(Integer id, String adminEmail) {
+        return setStatus(id, User.Status.Inactive, adminEmail);
+    }
+
+    @Transactional
+    public UserDto activateUser(Integer id, String adminEmail) {
+        return setStatus(id, User.Status.Active, adminEmail);
+    }
+
     // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
@@ -118,6 +131,13 @@ public class UserService {
     private User findUser(Integer id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+    }
+
+    private UserDto setStatus(Integer id, User.Status status, String adminEmail) {
+        User user = findUser(id);
+        user.setStatus(status);
+        user.setModifiedBy(adminId(adminEmail));
+        return toDto(userRepository.saveAndFlush(user));
     }
 
     /** USER_ID of the logged-in admin, for CREATED_BY / MODIFIED_BY. */

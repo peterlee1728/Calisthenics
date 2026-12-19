@@ -71,6 +71,18 @@ public class UserController {
         return userService.updateUser(id, request, authentication.getName());
     }
 
+    /** DELETE /api/users/{id} - hides the user (status Inactive); nothing is deleted. */
+    @DeleteMapping("/{id}")
+    public UserDto hideUser(@PathVariable Integer id, Authentication authentication) {
+        return userService.hideUser(id, authentication.getName());
+    }
+
+    /** PUT /api/users/{id}/activate - makes a hidden user Active again. */
+    @PutMapping("/{id}/activate")
+    public UserDto activateUser(@PathVariable Integer id, Authentication authentication) {
+        return userService.activateUser(id, authentication.getName());
+    }
+
     // ------------------------------------------------------------------
     // Error handling
     // ------------------------------------------------------------------
