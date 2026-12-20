@@ -1,6 +1,7 @@
 package com.calisthenics.calisthenics_backend_common.dto;
 
 import com.calisthenics.calisthenics_backend_common.entity.User;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,29 +11,30 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/** A user as the admin UI reads it. Empty fields are left out so the form keeps its own blanks. */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class UserDto {
 
-    private Integer userId;
-    private String userFn;
-    private String userLn;
-    private User.Gender userGender;
-    private Integer userAge;
-    private String userEmail;
-    private String userMobile;
-    private String userEcName;
-    private String userEcPhno;
-    private BigDecimal userWeight;
-    private BigDecimal userHeight;
-    private BigDecimal userBmi; // Computed field
-    private byte[] userImage;
-    private User.Role userRole;
-    private LocalDate userJoinDate;
-    private LocalDateTime userLastLogin;
+    private Integer id;
+    private String firstName;
+    private String lastName;
+    private User.Gender gender;
+    private Integer age;
+    private String email;
+    private String mobile;
+    private String emergencyName;
+    private String emergencyPhone;
+    private BigDecimal weight;
+    private BigDecimal height; // centimetres
+    private BigDecimal bmi; // Computed field
+    private String role; // Admin, Trainer or User
     private User.Status status;
+    private LocalDate joinDate;
+    private LocalDateTime lastLogin;
     private LocalDateTime createdAt;
     private Integer createdBy;
     private LocalDateTime modifiedAt;

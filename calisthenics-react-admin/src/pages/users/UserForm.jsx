@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useSelector } from "react-redux";
+import { Dialog } from "primereact/dialog";
 import { api, getErrorMessage } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,6 +38,9 @@ export default function UserForm({ mode = "add", existingUser = null }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [status, setStatus] = useState(existingUser?.status);
+  const [confirmVisible, setConfirmVisible] = useState(false);
+  const currentEmail = useSelector((state) => state.token.authState.email);
 
   useEffect(() => {
     if (mode === "edit" && existingUser) {
@@ -96,6 +101,30 @@ export default function UserForm({ mode = "add", existingUser = null }) {
   };
 
   const isEdit = mode === "edit";
+  const isActive = status === "Active";
+  const isOwnAccount =
+    existingUser?.email?.toLowerCase() === currentEmail?.toLowerCase();
+  const statusAction = isActive ? "deactivate" : "reactivate";
+
+  const handleStatusChange = async () => {
+    setConfirmVisible(false);
+    setError("");
+    setSuccess("");
+    setIsLoading(true);
+
+    try {
+      const response = isActive
+        ? await api.delete(`/users/${existingUser.id}`)
+        : await api.put(`/users/${existingUser.id}/activate`);
+
+      setStatus(response.data.status);
+      setSuccess(t(`users.${statusAction}Success`));
+    } catch (err) {
+      setError(getErrorMessage(err, t("users.statusError")));
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="p-6 max-w-2xl mx-auto">
@@ -318,10 +347,55 @@ export default function UserForm({ mode = "add", existingUser = null }) {
               >
                 {t("users.cancel")}
               </Button>
+              {isEdit && existingUser && (
+                <Button
+                  type="button"
+                  variant={isActive ? "destructive" : "outline"}
+                  className="ml-auto"
+                  disabled={isLoading || isOwnAccount}
+                  onClick={() => setConfirmVisible(true)}
+                >
+                  {t(`users.${statusAction}`)}
+                </Button>
+              )}
             </div>
           </form>
         </CardContent>
       </Card>
+
+      <Dialog
+        header={t(`users.${statusAction}Title`)}
+        visible={confirmVisible}
+        onHide={() => setConfirmVisible(false)}
+        className="w-full max-w-md mx-4"
+        draggable={false}
+        headerClassName="px-6 pt-6 pb-4"
+        contentClassName="px-6 pb-6"
+        footer={
+          <div className="flex justify-end gap-2 px-6 pb-6">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setConfirmVisible(false)}
+            >
+              {t("users.cancel")}
+            </Button>
+            <Button
+              type="button"
+              variant={isActive ? "destructive" : "default"}
+              onClick={handleStatusChange}
+            >
+              {t(`users.${statusAction}`)}
+            </Button>
+          </div>
+        }
+      >
+        <p className="m-0">
+          {t(`users.${statusAction}Message`, {
+            name: `${existingUser?.firstName} ${existingUser?.lastName}`,
+          })}
+        </p>
+      </Dialog>
     </div>
   );
 }
