@@ -104,7 +104,16 @@
     "edit": "Edit",
     "noResults": "No users found.",
     "saveSuccess": "User saved successfully.",
-    "saveError": "Failed to save user. Please try again."
+    "saveError": "Failed to save user. Please try again.",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivateTitle": "Deactivate user?",
+    "reactivateTitle": "Reactivate user?",
+    "deactivateMessage": "Deactivate {{name}}? They will no longer be able to log in. Their record is kept and you can reactivate them later.",
+    "reactivateMessage": "Reactivate {{name}}? They will be able to log in again.",
+    "deactivateSuccess": "User deactivated.",
+    "reactivateSuccess": "User reactivated.",
+    "statusError": "Failed to change the user's status. Please try again."
   },
   "classes": {
     "title": "Classes",

@@ -136,6 +136,14 @@ class UserServiceTest {
         assertStatus(() -> userService.hideUser(99, ADMIN_EMAIL), HttpStatus.NOT_FOUND);
     }
 
+    @Test
+    void hideUserRejectsOwnAccount() {
+        stubAdmin();
+
+        assertStatus(() -> userService.hideUser(1, ADMIN_EMAIL), HttpStatus.BAD_REQUEST);
+        verify(userRepository, never()).saveAndFlush(any());
+    }
+
     private void stubAdmin() {
         when(userRepository.findByUserEmail(ADMIN_EMAIL))
                 .thenReturn(Optional.of(User.builder().userId(1).build()));

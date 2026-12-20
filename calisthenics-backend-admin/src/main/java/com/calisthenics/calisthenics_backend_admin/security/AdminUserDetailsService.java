@@ -36,6 +36,8 @@ public class AdminUserDetailsService implements UserDetailsService {
                 .username(user.getUserEmail())
                 .password(user.getUserPasswordHash() != null ? user.getUserPasswordHash() : "")
                 .authorities(List.of(new SimpleGrantedAuthority("ROLE_" + user.getUserRole().name())))
+                // Inactive and Suspended users cannot log in
+                .disabled(user.getStatus() != User.Status.Active)
                 .build();
     }
 }

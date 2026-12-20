@@ -116,6 +116,9 @@ public class UserService {
      */
     @Transactional
     public UserDto hideUser(Integer id, String adminEmail) {
+        if (id.equals(adminId(adminEmail))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot deactivate your own account");
+        }
         return setStatus(id, User.Status.Inactive, adminEmail);
     }
 
