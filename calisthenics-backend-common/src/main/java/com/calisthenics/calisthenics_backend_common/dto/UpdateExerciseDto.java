@@ -13,9 +13,6 @@ import lombok.NoArgsConstructor;
 @Builder
 public class UpdateExerciseDto {
 
-    @NotNull(message = "Exercise ID is required")
-    private Integer exerciseId;
-
     @NotBlank(message = "Exercise name is required")
     @Size(max = 100, message = "Exercise name must not exceed 100 characters")
     private String exerciseName;
@@ -26,8 +23,6 @@ public class UpdateExerciseDto {
     private Exercise.Difficulty exerciseDifficulty;
 
     private byte[] exerciseImage;
-
-    private Exercise.Status status;
 }
 
 

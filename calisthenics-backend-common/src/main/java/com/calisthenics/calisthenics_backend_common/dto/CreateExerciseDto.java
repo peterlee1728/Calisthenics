@@ -23,8 +23,6 @@ public class CreateExerciseDto {
     private Exercise.Difficulty exerciseDifficulty;
 
     private byte[] exerciseImage;
-
-    private Exercise.Status status; // Optional, defaults to Active in entity
 }
 
 

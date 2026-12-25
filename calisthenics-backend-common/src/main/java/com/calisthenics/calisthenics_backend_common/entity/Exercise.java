@@ -38,7 +38,7 @@ public class Exercise {
 	@Column(name = "EXERCISE_IMAGE", columnDefinition = "VARBINARY(MAX)")
 	private byte[] exerciseImage;
 
-	@Enumerated(EnumType.STRING)
+	@Convert(converter = ExerciseStatusConverter.class)
 	@Column(name = "STATUS", nullable = false, length = 20)
 	@Builder.Default
 	private Status status = Status.Active;
@@ -59,7 +59,7 @@ public class Exercise {
 	@OneToMany(mappedBy = "exercise", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<ExerciseProgression> exerciseProgressions;
 
-	// Enums
+	// Enums — STATUS values: Y=Active, N=Inactive
 	public enum Difficulty {
 		Beginner, Intermediate, Advanced, Expert
 	}
