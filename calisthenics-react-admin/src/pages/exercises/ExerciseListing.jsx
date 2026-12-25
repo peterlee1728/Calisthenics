@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { api } from "@/api/client";
+import { Dialog } from "primereact/dialog";
+import { api, getErrorMessage } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -16,7 +17,10 @@ export default function ExerciseListing() {
   const navigate = useNavigate();
   const [exercises, setExercises] = useState([]);
   const [search, setSearch] = useState("");
+  const [target, setTarget] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   const load = () => {
     api
@@ -27,6 +31,31 @@ export default function ExerciseListing() {
 
   useEffect(load, []);
 
+  const isActive = target?.status === "Active";
+  const statusAction = isActive ? "deactivate" : "reactivate";
+
+  const handleStatusChange = async () => {
+    const exercise = target;
+    setTarget(null);
+    setError("");
+    setSuccess("");
+    setIsLoading(true);
+
+    try {
+      if (exercise.status === "Active") {
+        await api.delete(`/exercises/${exercise.exerciseId}`);
+      } else {
+        await api.put(`/exercises/${exercise.exerciseId}/activate`);
+      }
+      setSuccess(t(`exercises.${statusAction}Success`));
+      load();
+    } catch (err) {
+      setError(getErrorMessage(err, t("exercises.statusError")));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
     return exercises.filter(
@@ -35,31 +64,6 @@ export default function ExerciseListing() {
         e.exerciseDifficulty?.toLowerCase().includes(q)
     );
   }, [exercises, search]);
-
-  const toggleHide = async (exercise) => {
-    setError("");
-    const status = exercise.status === "Active" ? "Inactive" : "Active";
-    try {
-      await api.put(`/exercises/${exercise.exerciseId}`, {
-        ...exercise,
-        status,
-      });
-      load();
-    } catch {
-      setError(t("exercises.actionError"));
-    }
-  };
-
-  const remove = async (exercise) => {
-    if (!window.confirm(t("exercises.confirmRemove"))) return;
-    setError("");
-    try {
-      await api.delete(`/exercises/${exercise.exerciseId}`);
-      load();
-    } catch {
-      setError(t("exercises.actionError"));
-    }
-  };
 
   return (
     <div className="p-6">
@@ -78,6 +82,7 @@ export default function ExerciseListing() {
             className="mt-2 max-w-sm"
           />
           {error && <p className="text-sm text-destructive mt-2">{error}</p>}
+          {success && <p className="text-sm text-green-600 mt-2">{success}</p>}
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
@@ -110,7 +115,15 @@ export default function ExerciseListing() {
                       </td>
                       <td className="py-2 pr-4">{e.exerciseDifficulty}</td>
                       <td className="py-2 pr-4">
-                        {t(`exercises.${(e.status || "").toLowerCase()}`)}
+                        <span
+                          className={
+                            e.status === "Active"
+                              ? "rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700"
+                              : "rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground"
+                          }
+                        >
+                          {t(`exercises.${(e.status || "").toLowerCase()}`)}
+                        </span>
                       </td>
                       <td className="py-2">
                         <div className="flex gap-2">
@@ -124,20 +137,14 @@ export default function ExerciseListing() {
                             {t("exercises.edit")}
                           </Button>
                           <Button
-                            variant="outline"
+                            variant={e.status === "Active" ? "destructive" : "outline"}
                             size="sm"
-                            onClick={() => toggleHide(e)}
+                            disabled={isLoading}
+                            onClick={() => setTarget(e)}
                           >
                             {e.status === "Active"
-                              ? t("exercises.hide")
-                              : t("exercises.unhide")}
-                          </Button>
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => remove(e)}
-                          >
-                            {t("exercises.remove")}
+                              ? t("exercises.deactivate")
+                              : t("exercises.reactivate")}
                           </Button>
                         </div>
                       </td>
@@ -149,6 +156,34 @@ export default function ExerciseListing() {
           </div>
         </CardContent>
       </Card>
+
+      <Dialog
+        header={t(`exercises.${statusAction}Title`)}
+        visible={!!target}
+        onHide={() => setTarget(null)}
+        className="w-full max-w-md mx-4"
+        draggable={false}
+        headerClassName="px-6 pt-6 pb-4"
+        contentClassName="px-6 pb-6"
+        footer={
+          <div className="flex justify-end gap-2 px-6 pb-6">
+            <Button type="button" variant="outline" onClick={() => setTarget(null)}>
+              {t("exercises.cancel")}
+            </Button>
+            <Button
+              type="button"
+              variant={isActive ? "destructive" : "default"}
+              onClick={handleStatusChange}
+            >
+              {t(`exercises.${statusAction}`)}
+            </Button>
+          </div>
+        }
+      >
+        <p className="m-0">
+          {t(`exercises.${statusAction}Message`, { name: target?.exerciseName })}
+        </p>
+      </Dialog>
     </div>
   );
 }

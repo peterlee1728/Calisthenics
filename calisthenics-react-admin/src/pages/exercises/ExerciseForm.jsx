@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Dialog } from "primereact/dialog";
 import { api, getErrorMessage } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +21,6 @@ const DEFAULT_FORM = {
   exerciseName: "",
   exerciseDescription: "",
   exerciseDifficulty: "",
-  status: "Active",
 };
 
 const fileToBase64 = (file) =>
@@ -40,6 +40,8 @@ export default function ExerciseForm({ mode = "add", existingExercise = null }) 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [status, setStatus] = useState(existingExercise?.status);
+  const [confirmVisible, setConfirmVisible] = useState(false);
 
   useEffect(() => {
     if (mode === "edit" && existingExercise) {
@@ -47,7 +49,6 @@ export default function ExerciseForm({ mode = "add", existingExercise = null }) 
         exerciseName: existingExercise.exerciseName ?? "",
         exerciseDescription: existingExercise.exerciseDescription ?? "",
         exerciseDifficulty: existingExercise.exerciseDifficulty ?? "",
-        status: existingExercise.status ?? "Active",
       });
       if (existingExercise.exerciseImage) {
         setImagePreview(`data:image/*;base64,${existingExercise.exerciseImage}`);
@@ -103,6 +104,28 @@ export default function ExerciseForm({ mode = "add", existingExercise = null }) 
   };
 
   const isEdit = mode === "edit";
+  const isActive = status === "Active";
+  const statusAction = isActive ? "deactivate" : "reactivate";
+
+  const handleStatusChange = async () => {
+    setConfirmVisible(false);
+    setError("");
+    setSuccess("");
+    setIsLoading(true);
+
+    try {
+      const response = isActive
+        ? await api.delete(`/exercises/${existingExercise.exerciseId}`)
+        : await api.put(`/exercises/${existingExercise.exerciseId}/activate`);
+
+      setStatus(response.data.status);
+      setSuccess(t(`exercises.${statusAction}Success`));
+    } catch (err) {
+      setError(getErrorMessage(err, t("exercises.statusError")));
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="p-6 max-w-2xl mx-auto">
@@ -170,24 +193,6 @@ export default function ExerciseForm({ mode = "add", existingExercise = null }) 
             </div>
 
             <div className="grid gap-2">
-              <Label>{t("exercises.status")}</Label>
-              <div className="flex gap-4">
-                {["Active", "Inactive"].map((s) => (
-                  <label key={s} className="flex items-center gap-2 text-sm">
-                    <input
-                      type="radio"
-                      name="status"
-                      value={s}
-                      checked={form.status === s}
-                      onChange={() => handleChange("status", s)}
-                    />
-                    {t(`exercises.${s.toLowerCase()}`)}
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid gap-2">
               <Label htmlFor="exerciseImage">{t("exercises.image")}</Label>
               <div className="flex items-center gap-4">
                 {imagePreview && (
@@ -220,10 +225,55 @@ export default function ExerciseForm({ mode = "add", existingExercise = null }) 
               >
                 {t("exercises.cancel")}
               </Button>
+              {isEdit && existingExercise && (
+                <Button
+                  type="button"
+                  variant={isActive ? "destructive" : "outline"}
+                  className="ml-auto"
+                  disabled={isLoading}
+                  onClick={() => setConfirmVisible(true)}
+                >
+                  {t(`exercises.${statusAction}`)}
+                </Button>
+              )}
             </div>
           </form>
         </CardContent>
       </Card>
+
+      <Dialog
+        header={t(`exercises.${statusAction}Title`)}
+        visible={confirmVisible}
+        onHide={() => setConfirmVisible(false)}
+        className="w-full max-w-md mx-4"
+        draggable={false}
+        headerClassName="px-6 pt-6 pb-4"
+        contentClassName="px-6 pb-6"
+        footer={
+          <div className="flex justify-end gap-2 px-6 pb-6">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setConfirmVisible(false)}
+            >
+              {t("exercises.cancel")}
+            </Button>
+            <Button
+              type="button"
+              variant={isActive ? "destructive" : "default"}
+              onClick={handleStatusChange}
+            >
+              {t(`exercises.${statusAction}`)}
+            </Button>
+          </div>
+        }
+      >
+        <p className="m-0">
+          {t(`exercises.${statusAction}Message`, {
+            name: existingExercise?.exerciseName,
+          })}
+        </p>
+      </Dialog>
     </div>
   );
 }
