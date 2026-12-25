@@ -140,7 +140,16 @@
     "saveError": "Failed to save class. Please try again.",
     "durationHours": "{{hours}} hr",
     "durationMinutes": "{{minutes}} min",
-    "durationHoursMinutes": "{{hours}} hr {{minutes}} min"
+    "durationHoursMinutes": "{{hours}} hr {{minutes}} min",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivateTitle": "Deactivate class?",
+    "reactivateTitle": "Reactivate class?",
+    "deactivateMessage": "Deactivate {{name}}? It will no longer be offered to members. The class and its bookings are kept and you can reactivate it later.",
+    "reactivateMessage": "Reactivate {{name}}? It will be offered to members again.",
+    "deactivateSuccess": "Class deactivated.",
+    "reactivateSuccess": "Class reactivated.",
+    "statusError": "Failed to change the class's status. Please try again."
   },
   "exercises": {
     "title": "Exercises",

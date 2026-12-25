@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Dialog } from "primereact/dialog";
 import { api, getErrorMessage } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,6 +59,8 @@ export default function ClassForm({ mode = "add", existingClass = null }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [status, setStatus] = useState(existingClass?.status);
+  const [confirmVisible, setConfirmVisible] = useState(false);
 
   useEffect(() => {
     if (mode === "edit" && existingClass) {
@@ -150,6 +153,28 @@ export default function ClassForm({ mode = "add", existingClass = null }) {
   };
 
   const isEdit = mode === "edit";
+  const isActive = status === "Active";
+  const statusAction = isActive ? "deactivate" : "reactivate";
+
+  const handleStatusChange = async () => {
+    setConfirmVisible(false);
+    setError("");
+    setSuccess("");
+    setIsLoading(true);
+
+    try {
+      const response = isActive
+        ? await api.delete(`/classes/${existingClass.id}`)
+        : await api.put(`/classes/${existingClass.id}/activate`);
+
+      setStatus(response.data.status);
+      setSuccess(t(`classes.${statusAction}Success`));
+    } catch (err) {
+      setError(getErrorMessage(err, t("classes.statusError")));
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="p-6 max-w-2xl mx-auto">
@@ -316,10 +341,53 @@ export default function ClassForm({ mode = "add", existingClass = null }) {
               >
                 {t("classes.cancel")}
               </Button>
+              {isEdit && existingClass && (
+                <Button
+                  type="button"
+                  variant={isActive ? "destructive" : "outline"}
+                  className="ml-auto"
+                  disabled={isLoading}
+                  onClick={() => setConfirmVisible(true)}
+                >
+                  {t(`classes.${statusAction}`)}
+                </Button>
+              )}
             </div>
           </form>
         </CardContent>
       </Card>
+
+      <Dialog
+        header={t(`classes.${statusAction}Title`)}
+        visible={confirmVisible}
+        onHide={() => setConfirmVisible(false)}
+        className="w-full max-w-md mx-4"
+        draggable={false}
+        headerClassName="px-6 pt-6 pb-4"
+        contentClassName="px-6 pb-6"
+        footer={
+          <div className="flex justify-end gap-2 px-6 pb-6">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setConfirmVisible(false)}
+            >
+              {t("classes.cancel")}
+            </Button>
+            <Button
+              type="button"
+              variant={isActive ? "destructive" : "default"}
+              onClick={handleStatusChange}
+            >
+              {t(`classes.${statusAction}`)}
+            </Button>
+          </div>
+        }
+      >
+        <p className="m-0">
+          {t(`classes.${statusAction}Message`, { name: existingClass?.name })}
+        </p>
+      </Dialog>
     </div>
   );
 }

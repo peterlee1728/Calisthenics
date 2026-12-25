@@ -67,7 +67,7 @@ public class CalisthenicsClass {
     @Builder.Default
     private BigDecimal classPrice = BigDecimal.ZERO;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = ClassStatusConverter.class)
     @Column(name = "STATUS", nullable = false, length = 20)
     @Builder.Default
     private Status status = Status.Active;
