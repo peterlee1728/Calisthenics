@@ -15,9 +15,8 @@ import {
 
 const DEFAULT_FORM = {
   exerciseId: "",
-  progressionId: "",
+  progressionName: "",
   sequenceOrder: "",
-  status: "Active",
 };
 
 export default function ExerciseProgressionForm({
@@ -28,7 +27,6 @@ export default function ExerciseProgressionForm({
   const navigate = useNavigate();
   const [form, setForm] = useState(DEFAULT_FORM);
   const [exercises, setExercises] = useState([]);
-  const [progressions, setProgressions] = useState([]);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -38,19 +36,14 @@ export default function ExerciseProgressionForm({
       .get("/exercises")
       .then((res) => setExercises(res.data))
       .catch(() => {});
-    api
-      .get("/progressions")
-      .then((res) => setProgressions(res.data))
-      .catch(() => {});
   }, []);
 
   useEffect(() => {
     if (mode === "edit" && existingItem) {
       setForm({
         exerciseId: String(existingItem.exerciseId ?? ""),
-        progressionId: String(existingItem.progressionId ?? ""),
+        progressionName: existingItem.progressionName ?? "",
         sequenceOrder: existingItem.sequenceOrder ?? "",
-        status: existingItem.status ?? "Active",
       });
     }
   }, [mode, existingItem]);
@@ -69,12 +62,9 @@ export default function ExerciseProgressionForm({
       const isAdd = mode === "add";
       const payload = {
         exerciseId: Number(form.exerciseId),
-        progressionId: Number(form.progressionId),
+        progressionName: form.progressionName.trim(),
         sequenceOrder: Number(form.sequenceOrder),
-        status: form.status,
       };
-      if (!isAdd) payload.exerciseProgressionId = existingItem?.exerciseProgressionId;
-
       if (isAdd) {
         await api.post("/exercise-progressions", payload);
       } else {
@@ -138,24 +128,17 @@ export default function ExerciseProgressionForm({
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="progressionId">
+              <Label htmlFor="progressionName">
                 {t("exerciseProgressions.progression")}
               </Label>
-              <NativeSelect
-                id="progressionId"
-                value={form.progressionId}
-                onChange={(e) => handleChange("progressionId", e.target.value)}
+              <Input
+                id="progressionName"
+                value={form.progressionName}
+                onChange={(e) => handleChange("progressionName", e.target.value)}
+                placeholder={t("exerciseProgressions.progressionPlaceholder")}
+                maxLength={100}
                 required
-              >
-                <option value="">
-                  {t("exerciseProgressions.selectProgression")}
-                </option>
-                {progressions.map((p) => (
-                  <option key={p.progressionId} value={p.progressionId}>
-                    {p.progressionName}
-                  </option>
-                ))}
-              </NativeSelect>
+              />
             </div>
 
             <div className="grid gap-2">
@@ -171,24 +154,6 @@ export default function ExerciseProgressionForm({
                 onChange={(e) => handleChange("sequenceOrder", e.target.value)}
                 required
               />
-            </div>
-
-            <div className="grid gap-2">
-              <Label>{t("exerciseProgressions.status")}</Label>
-              <div className="flex gap-4">
-                {["Active", "Inactive"].map((s) => (
-                  <label key={s} className="flex items-center gap-2 text-sm">
-                    <input
-                      type="radio"
-                      name="status"
-                      value={s}
-                      checked={form.status === s}
-                      onChange={() => handleChange("status", s)}
-                    />
-                    {t(`exerciseProgressions.${s.toLowerCase()}`)}
-                  </label>
-                ))}
-              </div>
             </div>
 
             {error && <p className="text-sm text-destructive">{error}</p>}

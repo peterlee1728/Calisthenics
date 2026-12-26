@@ -38,7 +38,7 @@ public class Progression {
     @Builder.Default
     private Boolean completed = false;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = ProgressionStatusConverter.class)
     @Column(name = "STATUS", nullable = false, length = 20)
     @Builder.Default
     private Status status = Status.Active;
