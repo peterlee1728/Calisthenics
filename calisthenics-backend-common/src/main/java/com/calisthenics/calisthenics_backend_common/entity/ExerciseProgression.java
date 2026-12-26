@@ -34,7 +34,7 @@ public class ExerciseProgression {
     @Column(name = "SEQUENCE_ORDER", nullable = false)
     private Integer sequenceOrder;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = ExerciseProgressionStatusConverter.class)
     @Column(name = "STATUS", nullable = false, length = 20)
     @Builder.Default
     private Status status = Status.Active;
